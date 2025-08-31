@@ -1,0 +1,1002 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Integral de Circuitos Eléctricos y Electrostática</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Evaluación Integral de Circuitos Eléctricos y Electrostática</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1756670049961-0": {
+    "title": "Conceptos Fundamentales de Electricidad y Electrostática",
+    "key_concepts_html": "<p>Esta sección evalúa la comprensión de los principios básicos de la electricidad, incluyendo la función de componentes clave y las propiedades de las conexiones en circuitos, así como nociones esenciales de electrostática.</p><strong>Conceptos Clave:</strong><ul><li><strong>Fusible:</strong> Dispositivo de seguridad que protege los circuitos de sobrecargas interrumpiendo la corriente cuando excede un límite seguro.</li><li><strong>Circuitos en paralelo:</strong> La diferencia de potencial \\(\\Delta V\\) es la misma a través de cada componente, y la corriente total se divide entre ellos.</li><li><strong>Trabajo realizado por una fuerza conservativa (electrostática):</strong> El trabajo \\(W\\) realizado por el campo eléctrico sobre una carga es el negativo del cambio en la energía potencial eléctrica: \\(W_{campo} = -\\Delta U\\). Para mover una carga \\(q\\) entre dos puntos con una diferencia de potencial \\(\\Delta V\\), el trabajo realizado por el campo es \\(W = q \\cdot \\Delta V\\). Si se atrae una carga positiva desde el infinito hacia otra carga positiva, la fuerza de repulsión realiza trabajo negativo, ya que se opone al movimiento.</li></ul>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1756670049961-1": {
+    "title": "Ley de Ohm y Circuitos en Serie/Paralelo",
+    "key_concepts_html": "<p>Aquí se aplica la fundamental <strong>Ley de Ohm</strong> a configuraciones básicas de circuitos, incluyendo conexiones en serie y paralelo. Se practicará el cálculo de corriente, voltaje y resistencia equivalente, además de la relación entre carga y corriente.</p><strong>Fórmulas Clave:</strong><ul><li><strong>Ley de Ohm:</strong> \\(V = IR\\), donde \\(V\\) es la diferencia de potencial (voltaje), \\(I\\) es la intensidad de corriente y \\(R\\) es la resistencia.</li><li><strong>Corriente Eléctrica:</strong> \\(I = \\frac{\\Delta Q}{\\Delta t}\\), la cantidad de carga que fluye por unidad de tiempo.</li><li><strong>Resistencia Equivalente (Serie):</strong> \\(R_{eq} = R_1 + R_2 + ... + R_n\\). La corriente es la misma en todos los componentes.</li><li><strong>Resistencia Equivalente (Paralelo):</strong> \\(\\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2} + ... + \\frac{1}{R_n}\\). El voltaje es el mismo en todos los componentes.</li></ul>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1756670049961-2": {
+    "title": "Análisis de Circuitos Mixtos y Leyes de Kirchhoff",
+    "key_concepts_html": "<p>Esta sección se centra en la aplicación de las <strong>Leyes de Kirchhoff</strong> para analizar circuitos más complejos con combinaciones de resistencias en serie y paralelo. Se requiere la comprensión de cómo la corriente se divide en nodos y cómo el voltaje se distribuye en mallas cerradas.</p><strong>Leyes de Kirchhoff:</strong><ul><li><strong>Ley de Corrientes de Kirchhoff (LCK o Ley de Nodos):</strong> La suma algebraica de las corrientes que entran a un nodo es igual a la suma de las corrientes que salen de él. \\(\\sum I_{entrada} = \\sum I_{salida}\\)</li><li><strong>Ley de Voltajes de Kirchhoff (LVK o Ley de Mallas):</strong> La suma algebraica de las diferencias de potencial (voltajes) alrededor de cualquier malla cerrada en un circuito es cero. \\(\\sum \\Delta V = 0\\)</li></ul>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1756670049961-3": {
+    "title": "Potencia y Energía Eléctrica",
+    "key_concepts_html": "<p>Esta categoría explora los conceptos de <strong>potencia eléctrica</strong> y su cálculo en diferentes escenarios. Se evaluará la capacidad para determinar cuánta energía se consume o se disipa en un circuito o componente eléctrico por unidad de tiempo.</p><strong>Fórmulas de Potencia Eléctrica:</strong><ul><li><strong>Definición General:</strong> \\(P = VI\\), donde \\(P\\) es la potencia, \\(V\\) es el voltaje y \\(I\\) es la corriente.</li><li><strong>En términos de Resistencia:</strong></li><ul><li>\\(P = I^2 R\\)</li><li>\\(P = \\frac{V^2}{R}\\)</li></ul></ul><p>La unidad de la potencia en el Sistema Internacional es el <strong>vatio (W)</strong>.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "La función principal que tiene un fusible en un artefacto eléctrico es:",
+    "options": [
+      {
+        "text": "A) Impedir que el artefacto se caliente."
+      },
+      {
+        "text": "B) Impedir una baja de voltaje en el aparato."
+      },
+      {
+        "text": "C) Convertir la corriente alterna en continua."
+      },
+      {
+        "text": "D) Impedir una corriente eléctrica excesiva que pueda dañar el artefacto."
+      },
+      {
+        "text": "E) Impedir que el artefacto consuma más energía de la que requiere."
+      }
+    ],
+    "correct": 3,
+    "explanation": "Un fusible es un dispositivo de seguridad que interrumpe el circuito cuando la corriente excede un valor predeterminado, protegiendo el artefacto de daños por sobrecarga o cortocircuito.",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "10",
+    "internalId": "q-1756668601047-0.1594409630897502",
+    "id": "q-ai-cat-1756670049961-0-0"
+  },
+  {
+    "text": "Con respecto a un circuito con dos resistencias en paralelo, es posible afirmar que:\n<ol>\n<li>I. La diferencia de potencial entre los extremos de cada resistencia es la misma.</li>\n\n<li>II. La intensidad de corriente que pasa por cada una es directamente proporcional a la resistencia.</li>\n\n<li>III. La resistencia equivalente es la suma de ambas resistencias.</li>\n</ol>",
+    "options": [
+      {
+        "text": "Solo I"
+      },
+      {
+        "text": "Solo II"
+      },
+      {
+        "text": "Solo I y III"
+      },
+      {
+        "text": "Solo II y III"
+      },
+      {
+        "text": "Solo I y II"
+      }
+    ],
+    "correct": 0,
+    "explanation": "En un circuito en paralelo, la diferencia de potencial a través de cada rama es la misma (I es correcta). La corriente es inversamente proporcional a la resistencia (\\(I = V/R\\)) y la resistencia equivalente para resistores en paralelo es \\(1/R_{\\text{eq}} = 1/R_1 + 1/R_2\\) (II y III son incorrectas).",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "6",
+    "internalId": "q-1756668582129-0.9736739851386084",
+    "id": "q-ai-cat-1756670049961-0-1"
+  },
+  {
+    "text": "La siguiente figura representa un circuito eléctrico formado por una fuente de voltaje, generando una diferencia de potencial eléctrico constante, pasando por cuatro resistencias \\(R_1\\), \\(R_2\\), \\(R_3\\) y \\(R_4\\). Sobre la forma en que están conectadas, ¿cuál(es) de las siguientes alternativas es o son correctas?\n<ol>\n<li>I. \\(R_1\\) y \\(R_3\\) están conectadas en serie entre sí.</li>\n<li>II. \\(R_1\\) y \\(R_4\\) están conectadas en paralelo entre sí.</li>\n<li>III. \\(R_1\\) y \\(R_2\\) están conectadas en paralelo entre sí.</li>\n</ol>",
+    "options": [
+      {
+        "text": "A) Solo I"
+      },
+      {
+        "text": "B) Solo II"
+      },
+      {
+        "text": "C) Solo III"
+      },
+      {
+        "text": "D) Solo I y III"
+      },
+      {
+        "text": "E) I, II y III."
+      }
+    ],
+    "correct": 2,
+    "explanation": "En el diagrama, \\(R_1\\) y \\(R_2\\) comparten los mismos dos puntos de conexión, lo que significa que están conectadas en paralelo. Por lo tanto, las afirmaciones II y III son correctas. La afirmación I es incorrecta, ya que \\(R_1\\) y \\(R_3\\) no están en serie.",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "11",
+    "internalId": "q-1756668601047-0.362154995121062",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-mf9p9sk8hud-Screenshot_20250831_154952.png",
+      "filename": "Screenshot_20250831_154952.png"
+    },
+    "id": "q-ai-cat-1756670049961-0-2"
+  },
+  {
+    "text": "Una carga puntual positiva se trae desde el infinito hasta una distancia \\(d\\) de una carga positiva \\(Q\\). Con respecto al trabajo realizado por la fuerza de repulsión, se puede afirmar siempre que:",
+    "options": [
+      {
+        "text": "La unidad de medida es Watt."
+      },
+      {
+        "text": "Es equivalente a la potencia eléctrica."
+      },
+      {
+        "text": "Es equivalente en magnitud a la diferencia de potencial eléctrico."
+      },
+      {
+        "text": "Es equivalente en magnitud a la corriente eléctrica."
+      },
+      {
+        "text": "N.A."
+      }
+    ],
+    "correct": 2,
+    "explanation": "El trabajo realizado para mover una carga \\(q\\) entre dos puntos con una diferencia de potencial \\(\\Delta V\\) es \\(W = q \\Delta V\\). Por lo tanto, el trabajo es directamente proporcional a la diferencia de potencial, y si la carga es unitaria (\\(q=1\\,\\text{C}\\)), la magnitud del trabajo es igual a la magnitud de la diferencia de potencial.",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "7",
+    "internalId": "q-1756668582129-0.7073263850969612",
+    "id": "q-ai-cat-1756670049961-0-3"
+  },
+  {
+    "text": "Con respecto al circuito de la figura, con R1 = 5 \t\\(\\Omega\\) y R2 = 10 \t\\(\\Omega\\), y V = 15 \\(\\text{V}\\). ¿Cuál(es) de las siguientes opciones es (son) correcta(s)?\n <ol>\n  <li>I. La diferencia de potencial entre los extremos de R1 y entre los extremos de R2 es la misma.</li>\n  <li>II. La intensidad de corriente en todo el circuito es 1 \\(\\text{A}\\).</li>\n  <li>III. La resistencia equivalente es 15 \\(\\Omega\\).</li>\n</ol> ",
+    "options": [
+      {
+        "text": "Solo I"
+      },
+      {
+        "text": "Solo II"
+      },
+      {
+        "text": "Solo III"
+      },
+      {
+        "text": "Solo II y III"
+      },
+      {
+        "text": "Solo I y III"
+      }
+    ],
+    "correct": 3,
+    "explanation": "En un circuito en serie, la resistencia equivalente es la suma de las resistencias, \\(R_{eq} = R_1 + R_2 = 5\\,\\Omega + 10\\,\\Omega = 15\\,\\Omega\\). La corriente total es \\(I = V/R_{eq} = 15\\,\\text{V}/15\\,\\Omega = 1\\,\\text{A}\\). Las diferencias de potencial son distintas para resistencias desiguales.",
+    "sourceFileName": "image1.png",
+    "originalQuestionNumber": "17.13",
+    "internalId": "q-1756668558875-0.329180230350516",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-lsurzfh2gh-Screenshot_20250831_153655.png",
+      "filename": "Screenshot_20250831_153655.png"
+    },
+    "id": "q-ai-cat-1756670049961-1-0"
+  },
+  {
+    "text": "Por una resistencia de \\(8\\,\\Omega\\) pasan \\(600\\,\\text{C}\\) en \\(2\\,\\text{min}\\). ¿Cuál es la diferencia de potencial en los extremos de la resistencia?",
+    "options": [
+      {
+        "text": "40 V"
+      },
+      {
+        "text": "2400 V"
+      },
+      {
+        "text": "150 V"
+      },
+      {
+        "text": "200 V"
+      },
+      {
+        "text": "400 V"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Primero se calcula la corriente (\n\\(I = Q/t\\)\n): \\(I = 600\\,\\text{C} / (2 \\cdot 60\\,\\text{s}) = 5\\,\\text{A}\\). Luego, se aplica la Ley de Ohm: \\(\\Delta V = I \\cdot R = 5\\,\\text{A} \\cdot 8\\,\\Omega = 40\\,\\text{V}\\).",
+    "sourceFileName": "image1.jpeg",
+    "originalQuestionNumber": "15",
+    "internalId": "q-1756668646859-0.4513040209010233",
+    "id": "q-ai-cat-1756670049961-1-1"
+  },
+  {
+    "text": "Se muestra en la figura dos resistencias \\(R_1\\) y \\(R_2\\). Si los valores de estas corresponden a \\(8\\,\\Omega\\) y \\(6\\,\\Omega\\) respectivamente, y la intensidad de corriente en \\(R_1\\) es de \\(2\\,\\text{A}\\), entonces el \\(\\Delta V\\) entre P y Q es:",
+    "options": [
+      {
+        "text": "28 V"
+      },
+      {
+        "text": "16 V"
+      },
+      {
+        "text": "12 V"
+      },
+      {
+        "text": "4 V"
+      },
+      {
+        "text": "2 V"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Aplicando la Ley de Ohm, \\(V = I \\cdot R\\). La corriente es la misma para las 2 resistencias porque están en serie. Para obtener una diferencia de potencial de \\(6\\,\\Omega\\) con una corriente de \\(2\\,\\text{A}\\), el volataje involucrado debe ser \\(V = RI = 6\\,\\Omega \\cdot 2 \\,\\text{A} = 12\\,\\text{V}\\).",
+    "sourceFileName": "image1.jpeg",
+    "originalQuestionNumber": "12",
+    "internalId": "q-1756668646859-0.1546108133886408",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-ewclijr4zt-Screenshot_20250831_155006.png",
+      "filename": "Screenshot_20250831_155006.png"
+    },
+    "id": "q-ai-cat-1756670049961-1-2"
+  },
+  {
+    "text": "En el circuito siguiente \\(R_1 = 6\\,\\Omega\\), la diferencia de potencial entre los extremos de \\(R_2\\) es \\(12\\,\\text{V}\\). Si el amperímetro G entrega una lectura de \\(3\\,\\text{A}\\), entonces la resistencia \\(R_2\\), del circuito, en \\(\\Omega\\):",
+    "options": [
+      {
+        "text": "A) 12"
+      },
+      {
+        "text": "B) 4"
+      },
+      {
+        "text": "C) 3"
+      },
+      {
+        "text": "D) -3"
+      }
+    ],
+    "correct": 0,
+    "explanation": "La corriente total es \\(3\\,\\text{A}\\). La corriente a través de \\(R_1\\) es \\(I_1 = V_1/R_1 = 12\\,\\text{V}/6\\,\\Omega = 2\\,\\text{A}\\). La corriente a través de \\(R_2\\) es \\(I_2 = I_{\\text{total}} - I_1 = 3\\,\\text{A} - 2\\,\\text{A} = 1\\,\\text{A}\\). Entonces, \\(R_2 = V_2/I_2 = 12\\,\\text{V}/1\\,\\text{A} = 12\\,\\Omega\\).",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "9",
+    "internalId": "q-1756668601047-0.08135286308248768",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-zppgscxq6tk-Screenshot_20250831_154944.png",
+      "filename": "Screenshot_20250831_154944.png"
+    },
+    "id": "q-ai-cat-1756670049961-1-3"
+  },
+  {
+    "text": "La figura representa un circuito que incluye tres amperímetros que miden la corriente \\(I_1\\), \\(I_2\\) e \\(I_3\\), dos resistencias de diferente magnitud y una batería. Se puede afirmar que la intensidad de corriente \\(I_3\\) es de",
+    "options": [
+      {
+        "text": "\\(I_2\\)"
+      },
+      {
+        "text": "\\(I_1\\)"
+      },
+      {
+        "text": "\\(I_1 + I_2\\)"
+      },
+      {
+        "text": "\\(I_1 - I_2\\)"
+      },
+      {
+        "text": "\\(I_2 - I_1\\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Según la Ley de Corrientes de Kirchhoff (KCL) en el nodo de división, la corriente que entra es igual a la suma de las corrientes que salen: \\(I_1 = I_3 + I_2\\). Despejando \\(I_3\\), obtenemos \\(I_3 = I_1 - I_2\\).",
+    "sourceFileName": "image1.jpeg",
+    "originalQuestionNumber": "14",
+    "internalId": "q-1756668646859-0.8038742479495642",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-zua66zn9ppk-Screenshot_20250831_155025.png",
+      "filename": "Screenshot_20250831_155025.png"
+    },
+    "id": "q-ai-cat-1756670049961-2-0"
+  },
+  {
+    "text": "Con respecto al circuito mostrado en la figura, con resistencias iguales a 1 \\(\\Omega\\), y diferencia de potencial de 12 \\(\\text{V}\\). ¿Qué valor marca el amperímetro A de la figura?",
+    "options": [
+      {
+        "text": "1 A"
+      },
+      {
+        "text": "1,2 A"
+      },
+      {
+        "text": "6 A"
+      },
+      {
+        "text": "10 A"
+      },
+      {
+        "text": "12 A"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Como las resistencias están en serie, la resistencia equivalente es \\(R_{eq} = 2 \\Omega\\). Por ley de Ohm corriente es 12 V / 2 \\(\\Omega\\) =  \\(6\\,\\text{A}\\).",
+    "sourceFileName": "image1.png",
+    "originalQuestionNumber": "3",
+    "internalId": "q-1756668558875-0.7920215081007318",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-ujjjhpbt8xq-Screenshot_20250831_153716.png",
+      "filename": "Screenshot_20250831_153716.png"
+    },
+    "id": "q-ai-cat-1756670049961-2-1"
+  },
+  {
+    "text": "Con respecto al circuito mostrado en la figura, con resistencias iguales a \\(1\\,\\Omega\\), y diferencia de potencial de \\(12\\,\\text{V}\\). ¿Qué valor marcan los amperímetros A1 y A2 de la figura, respectivamente?",
+    "options": [
+      {
+        "text": "6 A ambas"
+      },
+      {
+        "text": "12 A ambas"
+      },
+      {
+        "text": "12 A y 24 A"
+      },
+      {
+        "text": "24 A y 12 A"
+      },
+      {
+        "text": "24 A ambas"
+      }
+    ],
+    "correct": 3,
+    "explanation": "En un circuito paralelo, la tensión es la misma en cada rama. Para A2, \\(I_2 = V/R = 12\\,\\text{V} / 1\\,\\Omega = 12\\,\\text{A}\\). La corriente total (A1) es la suma de las corrientes de las ramas: \\(I_{\\text{total}} = 12\\,\\text{A} + 12\\,\\text{A} = 24\\,\\text{A}\\).",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "4",
+    "internalId": "q-1756668582129-0.05693835440713513",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-3gsl6d8c4g2-Screenshot_20250831_153725.png",
+      "filename": "Screenshot_20250831_153725.png"
+    },
+    "id": "q-ai-cat-1756670049961-2-2"
+  },
+  {
+    "text": "Por una plancha que tiene una resistencia de \\(10\\,\\Omega\\), circula una corriente de \\(2\\,\\text{A}\\). ¿Cuál es la potencia de la plancha?",
+    "options": [
+      {
+        "text": "A) \\(20\\,\\text{W}\\)"
+      },
+      {
+        "text": "B) \\(200\\,\\text{W}\\)"
+      },
+      {
+        "text": "C) \\(40\\,\\text{W}\\)"
+      },
+      {
+        "text": "D) \\(5\\,\\text{W}\\)"
+      },
+      {
+        "text": "E) \\(2\\,\\text{W}\\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Aplicando la fórmula de la potencia para un circuito resistivo: \\(P = I^2 R = (2\\,\\text{A})^2 \\times 10\\,\\Omega = 4\\,\\text{A}^2 \\times 10\\,\\Omega = 40\\,\\text{W}\\).",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "8",
+    "internalId": "q-1756668601047-0.4381100561592599",
+    "id": "q-ai-cat-1756670049961-3-0"
+  },
+  {
+    "text": "La figura muestra un notebook, conectado a una batería a la que se le aplica un voltaje \\(V_{AB} = 12\\,\\text{V}\\), la cual le proporciona una corriente \\(I = 5\\,\\text{A}\\). El notebook posee una resistencia interna \\(R = 2,4\\,\\Omega\\). Determine la potencia total suministrada al notebook.",
+    "options": [
+      {
+        "text": "80 W"
+      },
+      {
+        "text": "60 W"
+      },
+      {
+        "text": "40 W"
+      },
+      {
+        "text": "20 W"
+      },
+      {
+        "text": "10 W"
+      }
+    ],
+    "correct": 1,
+    "explanation": "La potencia total suministrada se calcula como el producto del voltaje y la corriente: \\(P = V \\cdot I = 12\\,\\text{V} \\cdot 5\\,\\text{A} = 60\\,\\text{W}\\).",
+    "sourceFileName": "image1.jpeg",
+    "originalQuestionNumber": "13",
+    "internalId": "q-1756668646859-0.6594649318711286",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-p1mjulhx0ra-Screenshot_20250831_155016.png",
+      "filename": "Screenshot_20250831_155016.png"
+    },
+    "id": "q-ai-cat-1756670049961-3-1"
+  },
+  {
+    "text": "¿Cuál es la potencia de un circuito de la figura donde ambas resistencias tienen 1 \\(\\Omega\\). y el voltaje proporcionado es 12 V?",
+    "options": [
+      {
+        "text": "288 W"
+      },
+      {
+        "text": "144 W"
+      },
+      {
+        "text": "24 W"
+      },
+      {
+        "text": "12 W"
+      },
+      {
+        "text": "48 W"
+      }
+    ],
+    "correct": 0,
+    "explanation": "La potencia total se calcula como \\(P = V \\cdot I_{\\text{total}}\\,\\). Con \\(V = 12\\,\\text{V}\\,\\) y \\(I_{\\text{total}} = 24\\,\\text{A}\\,\\) (de la pregunta anterior), entonces \\(P = 12\\,\\text{V} \\cdot 24\\,\\text{A} = 288\\,\\text{W}\\,\\).",
+    "sourceFileName": "quiz_page_1.png",
+    "originalQuestionNumber": "5",
+    "internalId": "q-1756668582129-0.49245294710887577",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1756670055851-3gsl6d8c4g2-Screenshot_20250831_153725.png",
+      "filename": "Screenshot_20250831_153725.png"
+    },
+    "id": "q-ai-cat-1756670049961-3-2"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1756670049961-0",
+    "title": "Conceptos Fundamentales de Electricidad y Electrostática",
+    "description": "<p>Esta sección evalúa la comprensión de los principios básicos de la electricidad, incluyendo la función de componentes clave y las propiedades de las conexiones en circuitos, así como nociones esenciales de electrostática.</p><strong>Conceptos Clave:</strong><ul><li><strong>Fusible:</strong> Dispositivo de seguridad que protege los circuitos de sobrecargas interrumpiendo la corriente cuando excede un límite seguro.</li><li><strong>Circuitos en paralelo:</strong> La diferencia de potencial \\(\\Delta V\\) es la misma a través de cada componente, y la corriente total se divide entre ellos.</li><li><strong>Trabajo realizado por una fuerza conservativa (electrostática):</strong> El trabajo \\(W\\) realizado por el campo eléctrico sobre una carga es el negativo del cambio en la energía potencial eléctrica: \\(W_{campo} = -\\Delta U\\). Para mover una carga \\(q\\) entre dos puntos con una diferencia de potencial \\(\\Delta V\\), el trabajo realizado por el campo es \\(W = q \\cdot \\Delta V\\). Si se atrae una carga positiva desde el infinito hacia otra carga positiva, la fuerza de repulsión realiza trabajo negativo, ya que se opone al movimiento.</li></ul>",
+    "summaryKey": "ai-cat-1756670049961-0",
+    "problem_ids": [
+      "q-ai-cat-1756670049961-0-0",
+      "q-ai-cat-1756670049961-0-1",
+      "q-ai-cat-1756670049961-0-2",
+      "q-ai-cat-1756670049961-0-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1756670049961-1",
+    "title": "Ley de Ohm y Circuitos en Serie/Paralelo",
+    "description": "<p>Aquí se aplica la fundamental <strong>Ley de Ohm</strong> a configuraciones básicas de circuitos, incluyendo conexiones en serie y paralelo. Se practicará el cálculo de corriente, voltaje y resistencia equivalente, además de la relación entre carga y corriente.</p><strong>Fórmulas Clave:</strong><ul><li><strong>Ley de Ohm:</strong> \\(V = IR\\), donde \\(V\\) es la diferencia de potencial (voltaje), \\(I\\) es la intensidad de corriente y \\(R\\) es la resistencia.</li><li><strong>Corriente Eléctrica:</strong> \\(I = \\frac{\\Delta Q}{\\Delta t}\\), la cantidad de carga que fluye por unidad de tiempo.</li><li><strong>Resistencia Equivalente (Serie):</strong> \\(R_{eq} = R_1 + R_2 + ... + R_n\\). La corriente es la misma en todos los componentes.</li><li><strong>Resistencia Equivalente (Paralelo):</strong> \\(\\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2} + ... + \\frac{1}{R_n}\\). El voltaje es el mismo en todos los componentes.</li></ul>",
+    "summaryKey": "ai-cat-1756670049961-1",
+    "problem_ids": [
+      "q-ai-cat-1756670049961-1-0",
+      "q-ai-cat-1756670049961-1-1",
+      "q-ai-cat-1756670049961-1-2",
+      "q-ai-cat-1756670049961-1-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1756670049961-2",
+    "title": "Análisis de Circuitos Mixtos y Leyes de Kirchhoff",
+    "description": "<p>Esta sección se centra en la aplicación de las <strong>Leyes de Kirchhoff</strong> para analizar circuitos más complejos con combinaciones de resistencias en serie y paralelo. Se requiere la comprensión de cómo la corriente se divide en nodos y cómo el voltaje se distribuye en mallas cerradas.</p><strong>Leyes de Kirchhoff:</strong><ul><li><strong>Ley de Corrientes de Kirchhoff (LCK o Ley de Nodos):</strong> La suma algebraica de las corrientes que entran a un nodo es igual a la suma de las corrientes que salen de él. \\(\\sum I_{entrada} = \\sum I_{salida}\\)</li><li><strong>Ley de Voltajes de Kirchhoff (LVK o Ley de Mallas):</strong> La suma algebraica de las diferencias de potencial (voltajes) alrededor de cualquier malla cerrada en un circuito es cero. \\(\\sum \\Delta V = 0\\)</li></ul>",
+    "summaryKey": "ai-cat-1756670049961-2",
+    "problem_ids": [
+      "q-ai-cat-1756670049961-2-0",
+      "q-ai-cat-1756670049961-2-1",
+      "q-ai-cat-1756670049961-2-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1756670049961-3",
+    "title": "Potencia y Energía Eléctrica",
+    "description": "<p>Esta categoría explora los conceptos de <strong>potencia eléctrica</strong> y su cálculo en diferentes escenarios. Se evaluará la capacidad para determinar cuánta energía se consume o se disipa en un circuito o componente eléctrico por unidad de tiempo.</p><strong>Fórmulas de Potencia Eléctrica:</strong><ul><li><strong>Definición General:</strong> \\(P = VI\\), donde \\(P\\) es la potencia, \\(V\\) es el voltaje y \\(I\\) es la corriente.</li><li><strong>En términos de Resistencia:</strong></li><ul><li>\\(P = I^2 R\\)</li><li>\\(P = \\frac{V^2}{R}\\)</li></ul></ul><p>La unidad de la potencia en el Sistema Internacional es el <strong>vatio (W)</strong>.</p>",
+    "summaryKey": "ai-cat-1756670049961-3",
+    "problem_ids": [
+      "q-ai-cat-1756670049961-3-0",
+      "q-ai-cat-1756670049961-3-1",
+      "q-ai-cat-1756670049961-3-2"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
